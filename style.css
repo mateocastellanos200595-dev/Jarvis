@@ -1,0 +1,230 @@
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #030712;
+  color: #dffaff;
+  font-family: Arial, sans-serif;
+}
+
+.app {
+  max-width: 1000px;
+  margin: auto;
+  padding: 22px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #123c55;
+  padding-bottom: 20px;
+}
+
+.logo {
+  color: #32dfff;
+  font-size: 25px;
+  font-weight: bold;
+  letter-spacing: 4px;
+}
+
+.status {
+  color: #5dffbd;
+  font-size: 11px;
+}
+
+.status i {
+  display: inline-block;
+  background: #5dffbd;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.hero {
+  text-align: center;
+  padding: 35px 0 20px;
+}
+
+.hero h1 {
+  font-size: 25px;
+}
+
+.hero p {
+  color: #68bcd4;
+}
+
+.reactor {
+  width: 175px;
+  height: 175px;
+  margin: 10px auto 25px;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.ring {
+  position: absolute;
+  border: 2px solid #20cfff;
+  border-radius: 50%;
+  box-shadow: 0 0 20px #008cff;
+}
+
+.ring-one {
+  width: 170px;
+  height: 170px;
+  border-left-color: transparent;
+  animation: spin 5s linear infinite;
+}
+
+.ring-two {
+  width: 135px;
+  height: 135px;
+  border-right-color: transparent;
+  animation: spin 3s linear infinite reverse;
+}
+
+.core {
+  width: 85px;
+  height: 85px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #073a55;
+  border: 2px solid #40eaff;
+  box-shadow: 0 0 35px #00bfff;
+  font-size: 42px;
+  color: white;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.chat {
+  height: 240px;
+  overflow-y: auto;
+  padding: 15px;
+  border: 1px solid #164c69;
+  border-radius: 12px;
+  background: #071323;
+}
+
+.message {
+  padding: 12px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.jarvis {
+  background: #0b2c40;
+  color: #69eaff;
+}
+
+.user {
+  background: #14243b;
+  color: white;
+  text-align: right;
+}
+
+#chatForm {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid #167da4;
+  border-radius: 8px;
+  background: #081625;
+  color: white;
+}
+
+button {
+  border: 1px solid #24d9ff;
+  border-radius: 8px;
+  background: #07334c;
+  color: #6deaff;
+  padding: 12px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #105575;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 15px;
+}
+
+.dashboard {
+  margin-top: 30px;
+}
+
+.dashboard h2 {
+  color: #43dcff;
+  font-size: 16px;
+  letter-spacing: 2px;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 17px;
+  border: 1px solid #164b67;
+  border-radius: 10px;
+  background: #081625;
+}
+
+.tile span {
+  font-size: 25px;
+}
+
+.tile strong {
+  font-size: 12px;
+}
+
+.tile small {
+  color: #5db9d5;
+}
+
+video {
+  width: 100%;
+  max-height: 280px;
+  margin-top: 15px;
+  border: 1px solid #24d9ff;
+  border-radius: 10px;
+  background: black;
+}
+
+footer {
+  margin-top: 30px;
+  text-align: center;
+  color: #416d83;
+  font-size: 10px;
+}
+
+@media (max-width: 480px) {
+  header { gap: 10px; }
+  .logo { font-size: 19px; }
+  .status { font-size: 9px; }
+  #chatForm button { font-size: 11px; }
+}

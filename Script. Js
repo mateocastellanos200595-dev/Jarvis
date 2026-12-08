@@ -1,0 +1,187 @@
+
+const chat = document.getElementById("chat");
+const form = document.getElementById("chatForm");
+const input = document.getElementById("messageInput");
+const voiceBtn = document.getElementById("voiceBtn");
+const cameraBtn = document.getElementById("cameraBtn");
+const stopCameraBtn = document.getElementById("stopCameraBtn");
+const muteBtn = document.getElementById("muteBtn");
+const camera = document.getElementById("camera");
+
+let voiceEnabled = true;
+let cameraStream = null;
+let history = [];
+let busy = false;
+
+function showMessage(text, type) {
+  const div = document.createElement("div");
+  div.className = "message " + type;
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function speak(text) {
+  if (!voiceEnabled || !("speechSynthesis" in window)) return;
+
+  speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "es-ES";
+  speech.rate = 1;
+  speech.pitch = 1;
+
+  speechSynthesis.speak(speech);
+}
+
+async function sendMessage(message) {
+  message = message.trim();
+  if (!message || busy) return;
+
+  busy = true;
+  input.value = "";
+
+  showMessage("TÚ: " + message, "user");
+
+  history.push({
+    role: "user",
+    parts: [{ text: message }]
+  });
+
+  document.getElementById("systemStatus").textContent =
+    "JARVIS está procesando su solicitud...";
+
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ contents: history })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Error de conexión");
+    }
+
+    const answer = data.answer || "No he recibido una respuesta.";
+
+    history.push({
+      role: "model",
+      parts: [{ text: answer }]
+    });
+
+    history = history.slice(-20);
+
+    showMessage("JARVIS: " + answer, "jarvis");
+    speak(answer);
+
+    document.getElementById("systemStatus").textContent =
+      "A su disposición.";
+  } catch (error) {
+    showMessage("JARVIS: " + error.message, "jarvis");
+    history.pop();
+
+    document.getElementById("systemStatus").textContent =
+      "Error al conectar con el servidor.";
+  } finally {
+    busy = false;
+  }
+}
+
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  sendMessage(input.value);
+});
+
+// RECONOCIMIENTO DE VOZ
+const SpeechRecognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+let recognition = null;
+
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+  recognition.lang = "es-ES";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.onresult = event => {
+    const text = event.results[0][0].transcript;
+    sendMessage(text);
+  };
+
+  recognition.onerror = () => {
+    document.getElementById("systemStatus").textContent =
+      "No se pudo reconocer la voz.";
+  };
+
+  recognition.onend = () => {
+    voiceBtn.textContent = "🎙️ HABLAR";
+  };
+}
+
+voiceBtn.addEventListener("click", () => {
+  if (!recognition) {
+    alert("Este navegador no admite reconocimiento de voz.");
+    return;
+  }
+
+  try {
+    voiceBtn.textContent = "🎙️ ESCUCHANDO...";
+    recognition.start();
+  } catch {
+    voiceBtn.textContent = "🎙️ HABLAR";
+  }
+});
+
+// CÁMARA
+cameraBtn.addEventListener("click", async () => {
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video: true,
+      audio: false
+    });
+
+    camera.srcObject = cameraStream;
+    camera.hidden = false;
+
+    document.getElementById("cameraStatus").textContent =
+      "Encendida";
+
+    document.getElementById("systemStatus").textContent =
+      "Cámara activada con su permiso.";
+  } catch {
+    alert("No se pudo acceder a la cámara. Compruebe los permisos.");
+  }
+});
+
+function stopCamera() {
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(track => track.stop());
+    cameraStream = null;
+  }
+
+  camera.srcObject = null;
+  camera.hidden = true;
+
+  document.getElementById("cameraStatus").textContent =
+    "Apagada";
+}
+
+stopCameraBtn.addEventListener("click", stopCamera);
+
+// VOZ ACTIVADA / DESACTIVADA
+muteBtn.addEventListener("click", () => {
+  voiceEnabled = !voiceEnabled;
+
+  if (!voiceEnabled) speechSynthesis.cancel();
+
+  muteBtn.textContent = voiceEnabled
+    ? "🔊 VOZ ACTIVADA"
+    : "🔇 VOZ DESACTIVADA";
+});
+
+// Detener la cámara al abandonar la página
+window.addEventListener("pagehide", stopCamera);
